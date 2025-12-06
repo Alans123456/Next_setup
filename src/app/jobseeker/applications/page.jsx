@@ -120,7 +120,7 @@ export default function ApplicationsPage() {
       setAuthError(false);
 
       console.log("Fetching my applications...");
-      const data = await applicationsService.getApplications();
+      const data = await applicationsService.getMyApplications();
       console.log("Applications data:", data);
 
       // Handle the API response structure (results array)

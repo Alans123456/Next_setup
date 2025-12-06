@@ -588,6 +588,7 @@ export default function JobDetailsPage() {
         {/* Job Application Modal */}
         {isApplying && job && (
           <JobApplicationModal
+            isOpen={isApplying}
             job={job}
             userInfo={userInfo}
             onClose={() => setIsApplying(false)}

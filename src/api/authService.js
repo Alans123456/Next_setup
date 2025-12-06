@@ -147,7 +147,7 @@ export const authService = {
   },
 
   // -----------------------------
-  // Get current logged-in user from backend
+  // Get current logged-in user from backend (main profile endpoint)
   // -----------------------------
   async getCurrentUser() {
     try {
@@ -172,6 +172,106 @@ export const authService = {
   // -----------------------------
   getProfile: async function () {
     return await this.getCurrentUser();
+  },
+
+  // -----------------------------
+  // NEW: Get company profile
+  // -----------------------------
+  async getCompanyProfile() {
+    try {
+      const token = this.getToken();
+      if (!token) return null;
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/accounts/company-profile/`,
+        {
+          method: "GET",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      return await this.parseResponse(response);
+    } catch (error) {
+      console.error("Get Company Profile Error:", error);
+      return null;
+    }
+  },
+
+  // -----------------------------
+  // NEW: Update company profile
+  // -----------------------------
+  async updateCompanyProfile(profileData) {
+    try {
+      const token = this.getToken();
+      if (!token) throw new Error("No authentication token found");
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/accounts/company-profile/update/`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(profileData),
+        }
+      );
+
+      return await this.parseResponse(response);
+    } catch (error) {
+      console.error("Update Company Profile Error:", error);
+      throw error;
+    }
+  },
+
+  // -----------------------------
+  // NEW: Get jobseeker profile
+  // -----------------------------
+  async getJobseekerProfile() {
+    try {
+      const token = this.getToken();
+      if (!token) return null;
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/accounts/jobseeker-profile/`,
+        {
+          method: "GET",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      return await this.parseResponse(response);
+    } catch (error) {
+      console.error("Get Jobseeker Profile Error:", error);
+      return null;
+    }
+  },
+
+  // -----------------------------
+  // NEW: Update jobseeker profile
+  // -----------------------------
+  async updateJobseekerProfile(profileData) {
+    try {
+      const token = this.getToken();
+      if (!token) throw new Error("No authentication token found");
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/accounts/jobseeker-profile/update/`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(profileData),
+        }
+      );
+
+      return await this.parseResponse(response);
+    } catch (error) {
+      console.error("Update Jobseeker Profile Error:", error);
+      throw error;
+    }
   },
 
   // -----------------------------
@@ -230,6 +330,30 @@ export const authService = {
   },
 
   // -----------------------------
+  // Get user-specific profile based on user type
+  // -----------------------------
+  async getUserSpecificProfile() {
+    if (this.isJobSeeker()) {
+      return await this.getJobseekerProfile();
+    } else if (this.isCompany()) {
+      return await this.getCompanyProfile();
+    }
+    return null;
+  },
+
+  // -----------------------------
+  // Update user-specific profile based on user type
+  // -----------------------------
+  async updateUserSpecificProfile(profileData) {
+    if (this.isJobSeeker()) {
+      return await this.updateJobseekerProfile(profileData);
+    } else if (this.isCompany()) {
+      return await this.updateCompanyProfile(profileData);
+    }
+    throw new Error("Unknown user type");
+  },
+
+  // -----------------------------
   // Debug auth info
   // -----------------------------
   debugAuth() {
@@ -238,6 +362,8 @@ export const authService = {
     console.log("User exists:", !!this.getUser());
     console.log("User data:", this.getUser());
     console.log("Is authenticated:", this.isAuthenticated());
+    console.log("Is jobseeker:", this.isJobSeeker());
+    console.log("Is company:", this.isCompany());
     console.log("===================");
   },
 };
